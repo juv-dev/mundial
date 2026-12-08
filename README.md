@@ -72,8 +72,12 @@ es **pura** y vive en `standings.ts` y `knockout.ts`, sin depender de la red.
 ```bash
 pnpm test            # suite completa (Vitest)
 pnpm test:coverage   # con cobertura (mínimo 90 %)
+pnpm exec playwright install chromium   # una sola vez: descarga el navegador
 pnpm test:e2e        # Playwright (test/e2e)
 ```
+
+En Linux, si faltan dependencias del sistema, usa
+`pnpm exec playwright install --with-deps chromium`.
 
 Los tests unitarios viven en `test/unit` (Vitest) y los end to end en `test/e2e`
 (Playwright, con Supabase simulado). El CI usa el pipeline compartido de `juv-dev/workflows@v1`.
