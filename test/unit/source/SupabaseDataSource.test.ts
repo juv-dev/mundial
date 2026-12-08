@@ -5,7 +5,7 @@ const state = vi.hoisted(() => ({
   updateResult: { data: [] as unknown[] | null, error: null as unknown },
   updatePayload: undefined as unknown,
   channelCallback: undefined as (() => void) | undefined,
-  removeChannel: undefined as unknown,
+  removeChannel: undefined as ReturnType<typeof vi.fn> | undefined,
 }))
 
 vi.mock('../../../src/data/source/supabaseClient', () => {
@@ -58,10 +58,18 @@ function row(over: Record<string, unknown> = {}) {
   }
 }
 
-function firstCall(fetchMock: { mock: { calls: unknown[][] } }) {
-  const call = fetchMock.mock.calls.at(0) ?? []
-  const init = call.at(1) as RequestInit
-  return { url: call.at(0) as string, body: JSON.parse(init.body as string) as Record<string, unknown> }
+type FetchMock = ReturnType<typeof makeFetchMock>
+
+function makeFetchMock(respond: () => Response) {
+  return vi.fn(async (_url: string, _init?: RequestInit) => respond())
+}
+
+function firstCall(fetchMock: FetchMock) {
+  const call = fetchMock.mock.calls.at(0)
+  if (!call) throw new Error('fetch was not called')
+  const [url, init] = call
+  if (typeof init?.body !== 'string') throw new Error('fetch was called without a string body')
+  return { url, body: JSON.parse(init.body) as Record<string, unknown> }
 }
 
 async function flush() {
@@ -70,7 +78,7 @@ async function flush() {
 
 describe('SupabaseDataSource', () => {
   beforeEach(() => {
-    vi.mocked(state.removeChannel as () => void).mockClear()
+    state.removeChannel?.mockClear()
     state.selectResult = { data: [], error: null }
     state.updateResult = { data: [], error: null }
   })
@@ -183,7 +191,7 @@ describe('SupabaseDataSource', () => {
 
   it('should post to the proxy outside development', async () => {
     vi.stubEnv('DEV', false)
-    const fetchMock = vi.fn(async () => new Response(JSON.stringify([row()]), { status: 200 }))
+    const fetchMock = makeFetchMock(() => new Response(JSON.stringify([row()]), { status: 200 }))
     vi.stubGlobal('fetch', fetchMock)
 
     const result = await new SupabaseDataSource().saveResult('G-1', 2, 1, undefined)
@@ -247,7 +255,7 @@ describe('SupabaseDataSource', () => {
 
   it('should reset through the proxy outside development', async () => {
     vi.stubEnv('DEV', false)
-    const fetchMock = vi.fn(async () => new Response('[]', { status: 200 }))
+    const fetchMock = makeFetchMock(() => new Response('[]', { status: 200 }))
     vi.stubGlobal('fetch', fetchMock)
 
     const result = await new SupabaseDataSource().resetResult('G-1')

@@ -32,9 +32,16 @@ describe('supabaseClient', () => {
     vi.stubEnv('DEV', true)
     vi.stubGlobal('window', { location: { origin: 'http://localhost:5173' } })
 
+    const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => new Response('[]', { status: 200 }))
+    vi.stubGlobal('fetch', fetchMock)
+
     const mod = await import('../../../src/data/source/supabaseClient')
+    await mod.supabase.from('matches').select('*')
 
     expect(mod.supabaseUrl).toBe('https://demo.supabase.co')
+    const [input] = fetchMock.mock.calls[0]
+    const requested = input instanceof Request ? input.url : String(input)
+    expect(requested.startsWith('http://localhost:5173/__supabase/rest/v1/matches')).toBe(true)
     vi.unstubAllGlobals()
   })
 })
