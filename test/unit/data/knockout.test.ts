@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
-import { buildKnockout } from './knockout'
-import type { Match } from './types'
-import { group, match, finished } from './test-helpers'
+import { buildKnockout } from '../../../src/data/knockout'
+import type { Match } from '../../../src/data/types'
+import { group, match, finished } from '../helpers'
 
 const groups = [group('A', ['A1', 'A2']), group('B', ['B1', 'B2'])]
 const groupMatches: Match[] = [

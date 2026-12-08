@@ -1,4 +1,4 @@
-import type { Match, Team, Group } from './types'
+import type { Match, Team, Group } from '../../src/data/types'
 
 export function team(code: string, name = code): Team {
   return { code, name, flag: '' }
