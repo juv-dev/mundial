@@ -1,0 +1,16 @@
+name: Workflow Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Release
+    permissions:
+      contents: write
+    uses: juv-dev/workflows/.github/workflows/release.yml@v1

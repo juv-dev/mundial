@@ -1,6 +1,12 @@
 {
   "$schema": "https://unpkg.com/knip@5/schema.json",
-  "entry": ["index.html", "scripts/**/*.mjs"],
-  "project": ["src/**/*.{ts,tsx}"],
+  "entry": [
+    "index.html",
+    "scripts/**/*.mjs",
+    "functions/**/*.js",
+    "test/unit/**/*.test.{ts,tsx}",
+    "test/e2e/**/*.spec.ts"
+  ],
+  "project": ["src/**/*.{ts,tsx}", "test/**/*.{ts,tsx}", "functions/**/*.js"],
   "ignoreExportsUsedInFile": true
 }
