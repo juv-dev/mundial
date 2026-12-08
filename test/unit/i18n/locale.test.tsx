@@ -2,7 +2,7 @@
 import { afterEach, describe, it, expect } from 'vitest'
 import { act, renderHook } from '@testing-library/react'
 import type { ReactNode } from 'react'
-import { LocaleProvider, useLocale, COUNTRIES } from '../../../src/i18n/locale'
+import { LocaleProvider, useLocale } from '../../../src/i18n/locale'
 
 const wrapper = ({ children }: { children: ReactNode }) => <LocaleProvider>{children}</LocaleProvider>
 
@@ -17,7 +17,19 @@ describe('useLocale', () => {
     const { result } = renderHook(() => useLocale(), { wrapper })
 
     expect(result.current.countryKey).toBe('peru')
-    expect(result.current.countries).toBe(COUNTRIES)
+    expect(Object.keys(result.current.countries).sort()).toEqual(['peru', 'spain'])
+    expect(result.current.countries.peru).toEqual({
+      label: 'Perú',
+      flag: '🇵🇪',
+      locale: 'es-PE',
+      timeZone: 'America/Lima',
+    })
+    expect(result.current.countries.spain).toEqual({
+      label: 'España',
+      flag: '🇪🇸',
+      locale: 'es-ES',
+      timeZone: 'Europe/Madrid',
+    })
   })
 
   it('should restore a stored country and ignore an unknown one', () => {

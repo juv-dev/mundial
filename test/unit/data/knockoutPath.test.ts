@@ -34,7 +34,7 @@ describe('buildKnockout bracket shape', () => {
     const result = buildKnockout(GROUPS, matches)
 
     expect(result.find((m) => m.id === 'KO-74')?.home?.code).toBe(GROUPS[4].teams[0].code)
-    expect(result.find((m) => m.id === 'KO-74')?.away).not.toBeNull()
+    expect(result.find((m) => m.id === 'KO-74')?.away?.code).toBe(GROUPS[2].teams[2].code)
   })
 
   it('should propagate losers of the semifinals to the third place match', () => {
@@ -45,13 +45,15 @@ describe('buildKnockout bracket shape', () => {
     expect(base).toHaveLength(32)
 
     const result = buildKnockout(GROUPS, [ko('KO-101', 'X1', 'X2', 2, 1), ko('KO-102', 'Y1', 'Y2', 0, 3)])
-    const third = result.find((m) => m.id === 'TP-1')!
-    const final = result.find((m) => m.id === 'KO-104')!
+    const third = result.find((m) => m.id === 'TP-1')
+    const final = result.find((m) => m.id === 'KO-104')
 
-    expect(third.home?.code).toBe('X2')
-    expect(third.away?.code).toBe('Y1')
-    expect(final.home?.code).toBe('X1')
-    expect(final.away?.code).toBe('Y2')
+    expect(third).toBeDefined()
+    expect(final).toBeDefined()
+    expect(third?.home?.code).toBe('X2')
+    expect(third?.away?.code).toBe('Y1')
+    expect(final?.home?.code).toBe('X1')
+    expect(final?.away?.code).toBe('Y2')
   })
 
   it('should leave a drawn knockout match without a winner', () => {

@@ -11,6 +11,16 @@ vi.mock('../../../src/data/store', () => ({ source }))
 
 import { useSaveResult } from '../../../src/hooks/useSaveResult'
 
+function deferred<T>() {
+  let resolve!: (value: T) => void
+  let reject!: (reason: unknown) => void
+  const promise = new Promise<T>((res, rej) => {
+    resolve = res
+    reject = rej
+  })
+  return { promise, resolve, reject }
+}
+
 describe('useSaveResult', () => {
   beforeEach(() => {
     source.saveResult.mockReset()
@@ -30,6 +40,70 @@ describe('useSaveResult', () => {
     expect(source.saveResult).toHaveBeenCalledWith('G-1', 2, 1, [4, 3])
     expect(result.current.saving).toBe(false)
     expect(result.current.error).toBeNull()
+  })
+
+  it('should be saving while a save is pending and stop when it settles', async () => {
+    const pending = deferred<{ ok: boolean; error?: string }>()
+    source.saveResult.mockReturnValueOnce(pending.promise)
+    const { result } = renderHook(() => useSaveResult())
+
+    let done: Promise<boolean> = Promise.resolve(false)
+    act(() => {
+      done = result.current.save('G-1', 2, 1)
+    })
+    expect(result.current.saving).toBe(true)
+
+    await act(async () => {
+      pending.resolve({ ok: true })
+      await done
+    })
+    expect(result.current.saving).toBe(false)
+
+    const failing = deferred<{ ok: boolean; error?: string }>()
+    source.saveResult.mockReturnValueOnce(failing.promise)
+    act(() => {
+      done = result.current.save('G-1', 2, 1)
+    })
+    expect(result.current.saving).toBe(true)
+
+    await act(async () => {
+      failing.reject(new Error('boom'))
+      await done
+    })
+    expect(result.current.saving).toBe(false)
+    expect(result.current.error).toBe('boom')
+  })
+
+  it('should be saving while a reset is pending and stop when it settles', async () => {
+    const pending = deferred<{ ok: boolean; error?: string }>()
+    source.resetResult.mockReturnValueOnce(pending.promise)
+    const { result } = renderHook(() => useSaveResult())
+
+    let done: Promise<boolean> = Promise.resolve(false)
+    act(() => {
+      done = result.current.reset('G-1')
+    })
+    expect(result.current.saving).toBe(true)
+
+    await act(async () => {
+      pending.resolve({ ok: true })
+      await done
+    })
+    expect(result.current.saving).toBe(false)
+
+    const failing = deferred<{ ok: boolean; error?: string }>()
+    source.resetResult.mockReturnValueOnce(failing.promise)
+    act(() => {
+      done = result.current.reset('G-1')
+    })
+    expect(result.current.saving).toBe(true)
+
+    await act(async () => {
+      failing.reject(new Error('boom'))
+      await done
+    })
+    expect(result.current.saving).toBe(false)
+    expect(result.current.error).toBe('boom')
   })
 
   it('should expose the error returned by the source when saving fails', async () => {
