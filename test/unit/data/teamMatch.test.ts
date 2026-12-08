@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { sameTeam } from './teamMatch'
+import { sameTeam } from '../../../src/data/teamMatch'
 
 describe('sameTeam', () => {
   it('should return false when either name is missing', () => {

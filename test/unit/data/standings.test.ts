@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
-import { teamForm, computeStandings, bestThirds } from './standings'
-import type { Match, Group } from './types'
-import { team, group, match, finished } from './test-helpers'
+import { teamForm, computeStandings, bestThirds } from '../../../src/data/standings'
+import type { Match, Group } from '../../../src/data/types'
+import { team, group, match, finished } from '../helpers'
 
 function scheduled(id: string, groupName: string, home: string, away: string): Match {
   return match({ id, group: groupName, home: team(home), away: team(away), status: 'scheduled' })
